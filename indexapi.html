@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌾 FarmMarket – Farm to Table</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #2E7D32;
+      --green-light: #4CAF50;
+      --green-dark: #1B5E20;
+      --brown: #795548;
+      --bg: #FAFAF5;
+      --cream: #F5F0E8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: #333; }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 10px; }
+
+    /* NAVBAR */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 2px; background: white; transition: width 0.3s;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* HERO */
+    .hero-bg {
+      background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 40%, #388E3C 70%, #558B2F 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero-bg::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .floating-emoji {
+      position: absolute; opacity: 0.15; font-size: 5rem;
+      animation: floatAnim 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes floatAnim {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      background: white; color: var(--green);
+      font-weight: 700; padding: 14px 28px; border-radius: 50px;
+      border: none; cursor: pointer; font-size: 1rem;
+      transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+    .btn-outline {
+      background: transparent; color: white;
+      font-weight: 700; padding: 14px 28px; border-radius: 50px;
+      border: 2px solid white; cursor: pointer; font-size: 1rem;
+      transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-outline:hover { background: white; color: var(--green); transform: translateY(-3px); }
+
+    .btn-green {
+      background: var(--green); color: white;
+      font-weight: 600; padding: 12px 24px; border-radius: 8px;
+      border: none; cursor: pointer; font-size: 0.95rem;
+      transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-green:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46,125,50,0.4); }
+    .btn-green:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* CARDS */
+    .crop-card {
+      background: white; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+    .crop-card:hover { transform: translateY(-6px); box-shadow: 0 12px 35px rgba(0,0,0,0.15); }
+
+    .how-card {
+      background: white; border-radius: 20px; padding: 32px 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      transition: all 0.3s ease; text-align: center;
+      border-top: 4px solid var(--green);
+    }
+    .how-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+
+    /* AI BADGE */
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, #1B5E20, #4CAF50);
+      color: white; font-size: 0.75rem; font-weight: 600;
+      padding: 4px 12px; border-radius: 20px;
+    }
+
+    /* FORM */
+    .form-input {
+      width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb;
+      border-radius: 8px; font-size: 0.95rem; font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s; background: white;
+    }
+    .form-input:focus { outline: none; border-color: var(--green); }
+    .form-input.error { border-color: #ef4444; }
+    .error-msg { color: #ef4444; font-size: 0.8rem; margin-top: 4px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* CHATBOT */
+    #chatWidget { position: fixed; bottom: 24px; right: 24px; z-index: 1000; }
+    #chatPanel {
+      position: absolute; bottom: 70px; right: 0;
+      width: 340px; background: white; border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      display: none; flex-direction: column; overflow: hidden;
+      max-height: 500px;
+    }
+    #chatPanel.open { display: flex; }
+    #chatMessages {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; max-height: 330px;
+    }
+    .chat-bubble {
+      max-width: 80%; padding: 10px 14px; border-radius: 16px;
+      font-size: 0.88rem; line-height: 1.5;
+    }
+    .chat-bubble.bot { background: #f0fdf4; color: #1B5E20; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .chat-bubble.user { background: var(--green); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    #chatBtn {
+      width: 56px; height: 56px; background: var(--green); border: none; border-radius: 50%;
+      cursor: pointer; font-size: 1.5rem; box-shadow: 0 4px 20px rgba(46,125,50,0.5);
+      transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+    }
+    #chatBtn:hover { transform: scale(1.1); background: var(--green-dark); }
+
+    /* SPINNER */
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .section-title { font-size: 2.2rem; color: var(--green-dark); margin-bottom: 8px; }
+    .section-sub { color: #666; font-size: 1rem; margin-bottom: 40px; }
+
+    /* AI RESULT BOX */
+    .ai-result {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 1px solid #86efac; border-radius: 12px;
+      padding: 16px 20px; margin-top: 16px;
+      font-size: 0.95rem; line-height: 1.7; color: #14532d;
+      display: none;
+    }
+    .ai-result.show { display: block; }
+
+    /* MOBILE MENU */
+    #mobileMenu { display: none; }
+    #mobileMenu.open { display: flex; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.6s ease forwards; }
+
+    .price-tag {
+      background: var(--green); color: white;
+      font-weight: 700; font-size: 1.1rem;
+      padding: 4px 12px; border-radius: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .section-title { font-size: 1.7rem; }
+      #chatPanel { width: 290px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SECTION: NAVBAR -->
+<nav class="sticky top-0 z-50 shadow-md" style="background: var(--green);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <a href="#home" class="flex items-center gap-2 text-white font-bold text-xl" style="font-family:'Playfair Display',serif;">
+        <span>🌾</span> FarmMarket
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#home" class="nav-link text-white text-sm font-medium">Home</a>
+        <a href="#listings" class="nav-link text-white text-sm font-medium">Buy</a>
+        <a href="#sell" class="nav-link text-white text-sm font-medium">Sell</a>
+        <a href="#contact" class="nav-link text-white text-sm font-medium">Contact</a>
+      </div>
+      <button class="md:hidden text-white focus:outline-none" onclick="toggleMobileMenu()">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+    <div id="mobileMenu" class="flex-col pb-4 gap-3 md:hidden">
+      <a href="#home" class="text-white text-sm font-medium py-1" onclick="toggleMobileMenu()">🏠 Home</a>
+      <a href="#listings" class="text-white text-sm font-medium py-1" onclick="toggleMobileMenu()">🌾 Buy</a>
+      <a href="#sell" class="text-white text-sm font-medium py-1" onclick="toggleMobileMenu()">🚜 Sell</a>
+      <a href="#contact" class="text-white text-sm font-medium py-1" onclick="toggleMobileMenu()">📞 Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- SECTION: HERO -->
+<section id="home" class="hero-bg min-h-screen flex items-center justify-center relative">
+  <span class="floating-emoji" style="top:10%;left:5%;animation-delay:0s;">🌽</span>
+  <span class="floating-emoji" style="top:20%;right:8%;animation-delay:1.5s;">🍅</span>
+  <span class="floating-emoji" style="bottom:20%;left:10%;animation-delay:3s;">🥬</span>
+  <span class="floating-emoji" style="bottom:15%;right:12%;animation-delay:2s;">🌾</span>
+  <span class="floating-emoji" style="top:50%;left:3%;animation-delay:4s;">🥕</span>
+
+  <div class="relative z-10 text-center max-w-4xl mx-auto px-6 py-24">
+    <div class="inline-flex items-center gap-2 bg-white bg-opacity-20 text-white text-sm font-medium px-4 py-2 rounded-full mb-6 backdrop-blur-sm">
+      <span class="w-2 h-2 bg-green-300 rounded-full animate-pulse"></span>
+      100% Fresh • Direct from Farm
+    </div>
+    <h1 class="text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
+      From Farm to<br/>
+      <span style="color:#A5D6A7;">Your Table 🌱</span>
+    </h1>
+    <p class="text-white text-lg md:text-xl mb-10 opacity-90 max-w-2xl mx-auto leading-relaxed">
+      Buy fresh produce directly from farmers. No middlemen. No markups. Just honest, fair prices straight from the source.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <button class="btn-primary" onclick="smoothScrollTo('listings')">Browse Crops 🌾</button>
+      <button class="btn-outline" onclick="smoothScrollTo('sell')">Sell Your Produce 🚜</button>
+    </div>
+    <div class="mt-16 grid grid-cols-3 gap-4 max-w-lg mx-auto">
+      <div class="text-center">
+        <div class="text-3xl font-black text-white">500+</div>
+        <div class="text-green-200 text-sm">Farmers</div>
+      </div>
+      <div class="text-center border-x border-white border-opacity-20">
+        <div class="text-3xl font-black text-white">20+</div>
+        <div class="text-green-200 text-sm">Crops</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-black text-white">₹Fair</div>
+        <div class="text-green-200 text-sm">Always</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-0 left-0 right-0">
+    <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 80L1440 80L1440 20C1200 80 900 0 720 20C540 40 240 0 0 20L0 80Z" fill="#FAFAF5"/>
+    </svg>
+  </div>
+</section>
+
+<!-- SECTION: HOW IT WORKS -->
+<section class="py-20 px-6" style="background:var(--bg);">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Three simple steps to connect farmers and buyers</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="how-card">
+        <div class="text-5xl mb-4">📋</div>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-3" style="background:var(--green);">Step 1</div>
+        <h3 class="text-xl font-bold mb-3" style="color:var(--green-dark);">List Your Crop</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Farmers list produce with price, quantity, and location. AI auto-generates descriptions instantly.</p>
+      </div>
+      <div class="how-card" style="border-top-color:var(--brown);">
+        <div class="text-5xl mb-4">💰</div>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-3" style="background:var(--brown);">Step 2</div>
+        <h3 class="text-xl font-bold mb-3" style="color:var(--brown);">Get Fair Price</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Our AI analyzes market rates and suggests the most competitive and fair price for your produce.</p>
+      </div>
+      <div class="how-card">
+        <div class="text-5xl mb-4">🤝</div>
+        <div class="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-3" style="background:var(--green);">Step 3</div>
+        <h3 class="text-xl font-bold mb-3" style="color:var(--green-dark);">Find a Buyer</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Buyers browse listings, contact farmers directly, and buy without any middlemen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: AI PRICE SUGGESTER -->
+<section id="price" class="py-16 px-6" style="background:var(--cream);">
+  <div class="max-w-2xl mx-auto text-center">
+    <div class="ai-badge mb-4">🤖 Powered by AI</div>
+    <h2 class="section-title">AI Price Suggester</h2>
+    <p class="section-sub">Get a fair market price for any crop — powered by Claude AI</p>
+    <div class="bg-white rounded-2xl p-8 shadow-lg">
+      <div class="flex gap-3">
+        <input type="text" id="priceInput" class="form-input flex-1" placeholder="e.g. Tomato, Wheat, Onion..." onkeydown="if(event.key==='Enter') getAIPrice()"/>
+        <button class="btn-green" id="priceBtn" onclick="getAIPrice()">Get Price 💰</button>
+      </div>
+      <p class="error-msg" id="priceError">⚠️ Please enter a crop name</p>
+      <div id="priceResult" class="ai-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: CROP LISTINGS -->
+<section id="listings" class="py-20 px-6" style="background:var(--bg);">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="section-title">Fresh Crop Listings 🌾</h2>
+      <p class="section-sub">Sourced directly from verified Indian farmers</p>
+    </div>
+    <div id="cropGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <!-- Card: Tomato -->
+      <div class="crop-card fade-in">
+        <div class="relative overflow-hidden h-48">
+          <img src="https://images.unsplash.com/photo-1546470427-e26264be0b0d?w=400" alt="Tomato" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"/>
+          <span class="absolute top-3 left-3 bg-white rounded-full px-3 py-1 text-sm font-bold shadow">🍅 Tomato</span>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="font-bold text-lg text-gray-800">Ramesh Patil</h3>
+              <p class="text-gray-500 text-sm">📍 Pune, Maharashtra</p>
+            </div>
+            <span class="price-tag">₹18/kg</span>
+          </div>
+          <p class="text-gray-500 text-sm mb-4">📦 Available: <strong>500 kg</strong></p>
+          <button class="btn-green w-full justify-center" onclick="contactFarmer('Ramesh Patil','Tomato')">Contact Farmer 📞</button>
+        </div>
+      </div>
+
+      <!-- Card: Wheat -->
+      <div class="crop-card fade-in" style="animation-delay:0.1s;">
+        <div class="relative overflow-hidden h-48">
+          <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400" alt="Wheat" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"/>
+          <span class="absolute top-3 left-3 bg-white rounded-full px-3 py-1 text-sm font-bold shadow">🌾 Wheat</span>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="font-bold text-lg text-gray-800">Suresh Deshmukh</h3>
+              <p class="text-gray-500 text-sm">📍 Nashik, Maharashtra</p>
+            </div>
+            <span class="price-tag">₹22/kg</span>
+          </div>
+          <p class="text-gray-500 text-sm mb-4">📦 Available: <strong>2 Ton</strong></p>
+          <button class="btn-green w-full justify-center" onclick="contactFarmer('Suresh Deshmukh','Wheat')">Contact Farmer 📞</button>
+        </div>
+      </div>
+
+      <!-- Card: Rice -->
+      <div class="crop-card fade-in" style="animation-delay:0.2s;">
+        <div class="relative overflow-hidden h-48">
+          <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400" alt="Rice" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"/>
+          <span class="absolute top-3 left-3 bg-white rounded-full px-3 py-1 text-sm font-bold shadow">🍚 Rice</span>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="font-bold text-lg text-gray-800">Vijay Kulkarni</h3>
+              <p class="text-gray-500 text-sm">📍 Nagpur, Maharashtra</p>
+            </div>
+            <span class="price-tag">₹35/kg</span>
+          </div>
+          <p class="text-gray-500 text-sm mb-4">📦 Available: <strong>1 Ton</strong></p>
+          <button class="btn-green w-full justify-center" onclick="contactFarmer('Vijay Kulkarni','Rice')">Contact Farmer 📞</button>
+        </div>
+      </div>
+
+      <!-- Card: Onion -->
+      <div class="crop-card fade-in" style="animation-delay:0.3s;">
+        <div class="relative overflow-hidden h-48">
+          <img src="https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400" alt="Onion" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"/>
+          <span class="absolute top-3 left-3 bg-white rounded-full px-3 py-1 text-sm font-bold shadow">🧅 Onion</span>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="font-bold text-lg text-gray-800">Prakash More</h3>
+              <p class="text-gray-500 text-sm">📍 Aurangabad, Maharashtra</p>
+            </div>
+            <span class="price-tag">₹12/kg</span>
+          </div>
+          <p class="text-gray-500 text-sm mb-4">📦 Available: <strong>800 kg</strong></p>
+          <button class="btn-green w-full justify-center" onclick="contactFarmer('Prakash More','Onion')">Contact Farmer 📞</button>
+        </div>
+      </div>
+
+      <!-- Card: Potato -->
+      <div class="crop-card fade-in" style="animation-delay:0.4s;">
+        <div class="relative overflow-hidden h-48">
+          <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400" alt="Potato" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"/>
+          <span class="absolute top-3 left-3 bg-white rounded-full px-3 py-1 text-sm font-bold shadow">🥔 Potato</span>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="font-bold text-lg text-gray-800">Ganesh Jadhav</h3>
+              <p class="text-gray-500 text-sm">📍 Kolhapur, Maharashtra</p>
+            </div>
+            <span class="price-tag">₹15/kg</span>
+          </div>
+          <p class="text-gray-500 text-sm mb-4">📦 Available: <strong>600 kg</strong></p>
+          <button class="btn-green w-full justify-center" onclick="contactFarmer('Ganesh Jadhav','Potato')">Contact Farmer 📞</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: SELL / ADD PRODUCE FORM -->
+<section id="sell" class="py-20 px-6" style="background:var(--cream);">
+  <div class="max-w-2xl mx-auto">
+    <div class="text-center mb-10">
+      <h2 class="section-title">Sell Your Produce 🚜</h2>
+      <p class="section-sub">List your crop and reach thousands of buyers across India</p>
+    </div>
+    <div class="bg-white rounded-2xl p-8 shadow-lg">
+
+      <div class="mb-5">
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Crop Name *</label>
+        <input type="text" id="f_crop" class="form-input" placeholder="e.g. Tomato, Wheat, Mango..."/>
+        <p class="error-msg" id="err_crop">⚠️ Crop name is required</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Quantity *</label>
+          <input type="text" id="f_qty" class="form-input" placeholder="e.g. 500 kg, 1 Ton"/>
+          <p class="error-msg" id="err_qty">⚠️ Quantity is required</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Price (₹/kg) *</label>
+          <input type="number" id="f_price" class="form-input" placeholder="e.g. 25"/>
+          <p class="error-msg" id="err_price">⚠️ Price is required</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Location *</label>
+          <input type="text" id="f_location" class="form-input" placeholder="e.g. Pune, Nashik..."/>
+          <p class="error-msg" id="err_location">⚠️ Location is required</p>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Your Name *</label>
+          <input type="text" id="f_name" class="form-input" placeholder="e.g. Ramesh Patil"/>
+          <p class="error-msg" id="err_name">⚠️ Name is required</p>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <div class="flex justify-between items-center mb-2">
+          <label class="block text-sm font-semibold text-gray-700">Description</label>
+          <button class="ai-badge cursor-pointer hover:opacity-80 transition-opacity" id="descBtn" onclick="generateDescription()">
+            ✨ Generate with AI
+          </button>
+        </div>
+        <textarea id="f_desc" class="form-input" rows="3" placeholder="Describe your crop — quality, freshness, harvest date..."></textarea>
+      </div>
+
+      <button class="btn-green w-full justify-center text-base py-4" id="submitBtn" onclick="addListing()">
+        📤 Post My Listing
+      </button>
+      <p id="submitSuccess" class="text-center text-green-700 font-semibold mt-4 hidden">
+        ✅ Your listing has been added to the grid above!
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION: FOOTER / CONTACT -->
+<footer id="contact" style="background:var(--green-dark);" class="text-white py-16 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+      <div>
+        <div class="text-2xl font-black mb-4" style="font-family:'Playfair Display',serif;">🌾 FarmMarket</div>
+        <p class="text-green-300 text-sm leading-relaxed">Connecting Indian farmers directly to buyers. Fair prices, fresh produce, no middlemen.</p>
+      </div>
+      <div>
+        <h4 class="font-bold text-lg mb-4">Quick Links</h4>
+        <div class="flex flex-col gap-2">
+          <a href="#home" class="text-green-300 text-sm hover:text-white transition-colors">🏠 Home</a>
+          <a href="#listings" class="text-green-300 text-sm hover:text-white transition-colors">🌾 Browse Crops</a>
+          <a href="#sell" class="text-green-300 text-sm hover:text-white transition-colors">🚜 Sell Produce</a>
+          <a href="#price" class="text-green-300 text-sm hover:text-white transition-colors">💰 AI Price Check</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-bold text-lg mb-4">Contact Us</h4>
+        <div class="flex flex-col gap-2 text-green-300 text-sm">
+          <p>📧 hello@farmmarket.in</p>
+          <p>📞 1800-FARM-123</p>
+          <p>📍 Pune, Maharashtra, India</p>
+          <p class="mt-2">🕐 Mon–Sat: 9 AM – 6 PM</p>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-green-700 pt-8 text-center text-green-400 text-sm">
+      © 2025 FarmMarket • Built with ❤️ for Indian Farmers •
+      <span class="ai-badge ml-2">🤖 Powered by Claude AI</span>
+    </div>
+  </div>
+</footer>
+
+<!-- SECTION: FARMBOT CHATBOT -->
+<div id="chatWidget">
+  <div id="chatPanel">
+    <div class="flex items-center justify-between px-4 py-3" style="background:var(--green);">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-lg">🌾</div>
+        <div>
+          <div class="text-white font-bold text-sm">FarmBot</div>
+          <div class="text-green-200 text-xs flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-green-300 rounded-full inline-block animate-pulse"></span> Online
+          </div>
+        </div>
+      </div>
+      <button onclick="toggleChat()" class="text-white hover:text-green-200 transition-colors text-lg font-bold">✕</button>
+    </div>
+    <div class="px-4 py-2 bg-green-50 text-center">
+      <span class="ai-badge text-xs">🤖 Powered by Claude AI</span>
+    </div>
+    <div id="chatMessages">
+      <div class="chat-bubble bot">
+        👋 Hi! I'm <strong>FarmBot</strong> 🌾<br/>Ask me about crop prices, market demand, or selling tips!
+      </div>
+    </div>
+    <div class="p-3 border-t border-gray-100 flex gap-2">
+      <input type="text" id="chatInput" class="form-input flex-1 py-2 text-sm" placeholder="Ask about crops, prices..." onkeydown="if(event.key==='Enter') sendChat()"/>
+      <button class="btn-green px-4 py-2 text-sm" id="chatSendBtn" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <button id="chatBtn" onclick="toggleChat()" title="Chat with FarmBot">💬</button>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+// Replace with your Claude API key — line below:
+const ANTHROPIC_API_KEY = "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";
+
+// ── SMOOTH SCROLL ──────────────────────────────────────────────────────────
+function smoothScrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Also make all href anchor links smooth
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    const id = this.getAttribute('href').substring(1);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ── MOBILE MENU ─────────────────────────────────────────────────────────────
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ── CONTACT FARMER ───────────────────────────────────────────────────────────
+function contactFarmer(name, crop) {
+  alert(`📞 Contacting ${name}\n\nCrop: ${crop}\n\nIn the full version, you'd connect directly!\nFor now, call: 1800-FARM-123`);
+}
+
+// ── CORE CLAUDE API CALL ─────────────────────────────────────────────────────
+async function callClaude(systemPrompt, userMessage) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 400,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userMessage }]
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API Error ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+// ── LOADING STATE HELPER ─────────────────────────────────────────────────────
+function setLoading(btn, loading, originalHTML) {
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? `<span class="spinner"></span> Loading...`
+    : originalHTML;
+}
+
+// ── AI PRICE SUGGESTER ────────────────────────────────────────────────────────
+async function getAIPrice() {
+  const input   = document.getElementById('priceInput');
+  const result  = document.getElementById('priceResult');
+  const errEl   = document.getElementById('priceError');
+  const btn     = document.getElementById('priceBtn');
+  const crop    = input.value.trim();
+
+  if (!crop) { errEl.classList.add('show'); return; }
+  errEl.classList.remove('show');
+  result.classList.remove('show');
+  result.style.background = '';
+  result.style.borderColor = '';
+
+  const sys = `You are an Indian agricultural market expert.
+For the crop given, provide fair wholesale price in India.
+Reply in EXACTLY this format (no extra text before or after):
+💰 Fair Price: ₹X – ₹Y per kg
+📊 Reason: [one line reason]
+🌍 Based on: [2-3 market names]`;
+
+  setLoading(btn, true, 'Get Price 💰');
+  try {
+    const text = await callClaude(sys, `Crop: ${crop}`);
+    result.innerHTML = `
+      <div class="flex justify-between items-center mb-3">
+        <strong style="color:var(--green-dark);">Price for: ${crop}</strong>
+        <span class="ai-badge">🤖 AI Result</span>
+      </div>
+      <div style="white-space:pre-line;">${text}</div>`;
+    result.classList.add('show');
+  } catch (err) {
+    result.innerHTML = `❌ <strong>Error:</strong> ${err.message}<br/><small>Check your API key at the top of the &lt;script&gt; tag.</small>`;
+    result.style.background = '#fef2f2';
+    result.style.borderColor = '#fca5a5';
+    result.classList.add('show');
+  }
+  setLoading(btn, false, 'Get Price 💰');
+}
+
+// ── AI DESCRIPTION GENERATOR ─────────────────────────────────────────────────
+async function generateDescription() {
+  const crop     = document.getElementById('f_crop').value.trim();
+  const location = document.getElementById('f_location').value.trim();
+  const price    = document.getElementById('f_price').value.trim();
+  const descEl   = document.getElementById('f_desc');
+  const btn      = document.getElementById('descBtn');
+
+  if (!crop) { alert('Please fill in the Crop Name first!'); return; }
+
+  const sys = `Write a 30-word friendly product listing description for an Indian farmer.
+Add exactly 1 relevant emoji. Sound fresh and trustworthy.
+Return ONLY the description text — no extra commentary.`;
+  const msg = `Selling ${crop}${location ? ` from ${location}` : ''}${price ? ` at ₹${price}/kg` : ''}`;
+
+  btn.innerHTML = `<span class="spinner" style="border-top-color:white;"></span> Generating...`;
+  btn.style.pointerEvents = 'none';
+
+  try {
+    const text = await callClaude(sys, msg);
+    descEl.value = text;
+  } catch (err) {
+    alert(`❌ AI Error: ${err.message}\n\nPlease check your API key in the <script> section.`);
+  }
+
+  btn.innerHTML = '✨ Generate with AI';
+  btn.style.pointerEvents = 'auto';
+}
+
+// ── FORM VALIDATION ──────────────────────────────────────────────────────────
+function validateField(id, errId) {
+  const val = document.getElementById(id).value.trim();
+  const inp = document.getElementById(id);
+  const err = document.getElementById(errId);
+  if (!val) {
+    inp.classList.add('error');
+    err.classList.add('show');
+    return false;
+  }
+  inp.classList.remove('error');
+  err.classList.remove('show');
+  return true;
+}
+
+// ── ADD LISTING ───────────────────────────────────────────────────────────────
+function addListing() {
+  const valid = [
+    validateField('f_crop',     'err_crop'),
+    validateField('f_qty',      'err_qty'),
+    validateField('f_price',    'err_price'),
+    validateField('f_location', 'err_location'),
+    validateField('f_name',     'err_name')
+  ].every(Boolean);
+  if (!valid) return;
+
+  const crop     = document.getElementById('f_crop').value.trim();
+  const qty      = document.getElementById('f_qty').value.trim();
+  const price    = document.getElementById('f_price').value.trim();
+  const location = document.getElementById('f_location').value.trim();
+  const name     = document.getElementById('f_name').value.trim();
+  const desc     = document.getElementById('f_desc').value.trim();
+
+  // Emoji map for common Indian crops
+  const emojiMap = {
+    tomato:'🍅', wheat:'🌾', rice:'🍚', onion:'🧅', potato:'🥔',
+    mango:'🥭', banana:'🍌', carrot:'🥕', corn:'🌽', garlic:'🧄',
+    cabbage:'🥬', brinjal:'🍆', chilli:'🌶️', sugarcane:'🎋', grapes:'🍇'
+  };
+  const emoji = emojiMap[crop.toLowerCase()] || '🌿';
+
+  const card = document.createElement('div');
+  card.className = 'crop-card fade-in';
+  card.innerHTML = `
+    <div class="relative overflow-hidden h-48">
+      <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400"
+           alt="${crop}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"/>
+      <span class="absolute top-3 left-3 bg-white rounded-full px-3 py-1 text-sm font-bold shadow">${emoji} ${crop}</span>
+      <span class="absolute top-3 right-3 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-1 rounded-full">🆕 New</span>
+    </div>
+    <div class="p-5">
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <h3 class="font-bold text-lg text-gray-800">${name}</h3>
+          <p class="text-gray-500 text-sm">📍 ${location}</p>
+        </div>
+        <span class="price-tag">₹${price}/kg</span>
+      </div>
+      ${desc ? `<p class="text-gray-500 text-sm mb-3 italic">"${desc}"</p>` : ''}
+      <p class="text-gray-500 text-sm mb-4">📦 Available: <strong>${qty}</strong></p>
+      <button class="btn-green w-full justify-center" onclick="contactFarmer('${name}','${crop}')">
+        Contact Farmer 📞
+      </button>
+    </div>`;
+
+  // Prepend to grid so new listing appears at top
+  const grid = document.getElementById('cropGrid');
+  grid.insertBefore(card, grid.firstChild);
+
+  // Scroll to listings section
+  setTimeout(() => smoothScrollTo('listings'), 100);
+
+  // Show success message, auto-hide after 4s
+  const success = document.getElementById('submitSuccess');
+  success.classList.remove('hidden');
+  setTimeout(() => success.classList.add('hidden'), 4000);
+
+  // Clear form
+  ['f_crop','f_qty','f_price','f_location','f_name','f_desc'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+// ── CHATBOT ───────────────────────────────────────────────────────────────────
+let chatOpen    = false;
+let chatHistory = [];  // Keeps full conversation context for multi-turn chat
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const panel = document.getElementById('chatPanel');
+  const btn   = document.getElementById('chatBtn');
+  if (chatOpen) {
+    panel.classList.add('open');
+    btn.innerHTML = '✕';
+    document.getElementById('chatInput').focus();
+  } else {
+    panel.classList.remove('open');
+    btn.innerHTML = '💬';
+  }
+}
+
+function appendBubble(text, type) {
+  const msgs   = document.getElementById('chatMessages');
+  const bubble = document.createElement('div');
+  bubble.className = `chat-bubble ${type}`;
+  bubble.innerHTML = text.replace(/\n/g, '<br/>');
+  msgs.appendChild(bubble);
+  msgs.scrollTop = msgs.scrollHeight;
+  return bubble;
+}
+
+async function sendChat() {
+  const input   = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSendBtn');
+  const msg     = input.value.trim();
+  if (!msg) return;
+
+  appendBubble(msg, 'user');
+  input.value = '';
+  chatHistory.push({ role: 'user', content: msg });
+
+  // Typing indicator
+  const typing = appendBubble('<span class="spinner" style="border-top-color:var(--green);border-color:rgba(46,125,50,0.3);border-top-color:#2E7D32;"></span> Thinking...', 'bot');
+  sendBtn.disabled = true;
+
+  const sys = `You are FarmBot 🌾, a friendly AI assistant for Indian farmers and buyers.
+Help with crop prices, market demand, selling tips, and farming advice.
+Keep replies short (2–4 lines), simple, and add relevant emojis.
+If asked something unrelated to farming, politely redirect back to farming topics.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 300,
+        system: sys,
+        messages: chatHistory
+      })
+    });
+
+    const data    = await response.json();
+    const botText = data.content?.[0]?.text || "Sorry, I couldn't respond. Please try again!";
+    chatHistory.push({ role: 'assistant', content: botText });
+    typing.innerHTML = botText.replace(/\n/g, '<br/>');
+
+  } catch (err) {
+    typing.innerHTML = `❌ Error: ${err.message}<br/><small>Check your API key in the script.</small>`;
+  }
+
+  sendBtn.disabled = false;
+  document.getElementById('chatMessages').scrollTop = 9999;
+}
+</script>
+</body>
+</html>
